@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block title %}
+Home
+{% endblock %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-primary text-white rounded">
+
+<h1>Welcome to SocialConnect</h1>
+
+<p>
+
+Share your thoughts with the world.
+
+</p>
+
+</div>
+
+<h2>Create a Post</h2>
+
+<form method="POST">
+
+    {% csrf_token %}
+
+    {{ form.as_p }}
+
+    <button class="btn btn-primary">
+        Post
+    </button>
+
+</form>
+
+<hr>
+
+<h2>News Feed</h2>
+
+{% for post in posts %}
+
+<div class="card shadow-sm mb-4">
+
+    <div class="card-body">
+
+        <h5 class="fw-bold">
+            {{ post.user.username }}
+        </h5>
+
+        {% if post.user != request.user %}
+        <a href="/follow/{{ post.user.id }}/"
+        class="btn btn-outline-primary btn-sm mb-2">
+            Follow / Unfollow
+        </a>
+        {% endif %}
+
+        <p class="text-muted">
+            Followers: {{ post.user.followers.count }}
+            &nbsp; | &nbsp;
+            Following: {{ post.user.following.count }}
+        </p>
+
+        <p>
+            {{ post.content }}
+        </p>
+
+        <hr>
+
+        <a href="/like/{{ post.id }}/"
+        class="btn btn-outline-danger btn-sm">
+            ❤️ Like
+        </a>
+
+        <span class="ms-2">
+            {{ post.total_likes }} Likes
+        </span>
+
+        <small class="text-muted d-block mt-2">
+            {{ post.created_at }}
+        </small>
+
+    </div>
+
+</div>
+<hr>
+
+<h6>Comments</h6>
+
+{% for comment in post.comment_set.all %}
+
+<div class="border rounded p-2 mb-2">
+
+<strong>{{ comment.user.username }}</strong><br>
+
+{{ comment.text }}
+
+<br>
+
+<small class="text-muted">
+
+{{ comment.created_at }}
+
+</small>
+
+</div>
+
+{% empty %}
+
+<p>No comments yet.</p>
+
+{% endfor %}
+
+<form method="POST" action="/comment/{{ post.id }}/">
+
+{% csrf_token %}
+
+<input
+type="text"
+name="text"
+class="form-control mb-2"
+placeholder="Write a comment..."
+required>
+
+<button class="btn btn-success btn-sm">
+
+Comment
+
+</button>
+
+</form>
+
+{% empty %}
+
+<p>No posts yet.</p>
+
+{% endfor %}
+
+{% endblock %}
